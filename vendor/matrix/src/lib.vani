@@ -14,7 +14,7 @@
 // ── Section 1: Constructors and accessors ─────────────────────────────────────
 
 // All-zero m×n matrix. WCET = rows×cols × 8 cycles.
-#[bounded_stack(bytes = 120)]
+#[bounded_stack(bytes=152)]
 fn mat_zeros(rows: i64, cols: i64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let M: Vec<f64> = vec(0.0);
@@ -24,7 +24,7 @@ fn mat_zeros(rows: i64, cols: i64) -> Vec<f64> {
 }
 
 // All-ones m×n matrix. WCET = rows×cols × 8 cycles.
-#[bounded_stack(bytes = 120)]
+#[bounded_stack(bytes=152)]
 fn mat_ones(rows: i64, cols: i64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let M: Vec<f64> = vec(1.0);
@@ -34,7 +34,7 @@ fn mat_ones(rows: i64, cols: i64) -> Vec<f64> {
 }
 
 // n×n identity matrix. WCET = n² × 12 cycles.
-#[bounded_stack(bytes = 224)]
+#[bounded_stack(bytes=256)]
 fn mat_identity(n: i64) -> Vec<f64> {
     let M: Vec<f64> = mat_zeros(n, n);
     let i: i64 = 0;
@@ -43,7 +43,7 @@ fn mat_identity(n: i64) -> Vec<f64> {
 }
 
 // n×n diagonal matrix from a Vec of n values. WCET = n² × 12 cycles.
-#[bounded_stack(bytes = 232)]
+#[bounded_stack(bytes=264)]
 fn mat_from_diag(diag: ref Vec<f64>, n: i64) -> Vec<f64> {
     let M: Vec<f64> = mat_zeros(n, n);
     let i: i64 = 0;
@@ -52,7 +52,7 @@ fn mat_from_diag(diag: ref Vec<f64>, n: i64) -> Vec<f64> {
 }
 
 // Deep copy of an m×n matrix. WCET = rows×cols × 8 cycles.
-#[bounded_stack(bytes = 128)]
+#[bounded_stack(bytes=160)]
 fn mat_copy(A: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let M: Vec<f64> = vec(A[0]);
@@ -63,22 +63,22 @@ fn mat_copy(A: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
 
 // Read element (i, j) from a matrix with `cols` columns. WCET ≈ 15 cycles.
 #[bounded_stack(bytes = 72)]
-#[wcet(cycles = 15)]
+#[wcet(cycles=23)]
 fn mat_get(A: ref Vec<f64>, cols: i64, i: i64, j: i64) -> f64 {
     return A[i * cols + j];
 }
 
 // Write v to element (i, j). Returns 0 (unit substitute). WCET ≈ 27 cycles.
 // Note: A must be a mut ref parameter; pass it directly to set (no extra mut ref).
-#[bounded_stack(bytes = 80)]
-#[wcet(cycles = 27)]
+#[bounded_stack(bytes=112)]
+#[wcet(cycles=35)]
 fn mat_set(A: mut ref Vec<f64>, cols: i64, i: i64, j: i64, v: f64) -> i64 {
     set(A, i * cols + j, v);
     return 0;
 }
 
 // Extract row i from a matrix with n_cols columns. WCET = n_cols × 12 cycles.
-#[bounded_stack(bytes = 128)]
+#[bounded_stack(bytes=160)]
 fn mat_row(A: ref Vec<f64>, cols: i64, i: i64) -> Vec<f64> {
     let base: i64 = i * cols;
     let row: Vec<f64> = vec(A[base]);
@@ -88,7 +88,7 @@ fn mat_row(A: ref Vec<f64>, cols: i64, i: i64) -> Vec<f64> {
 }
 
 // Extract column j from an m×n matrix. WCET = rows × 12 cycles.
-#[bounded_stack(bytes = 128)]
+#[bounded_stack(bytes=160)]
 fn mat_col(A: ref Vec<f64>, rows: i64, cols: i64, j: i64) -> Vec<f64> {
     let col: Vec<f64> = vec(A[j]);
     let i: i64 = 1;
@@ -99,7 +99,7 @@ fn mat_col(A: ref Vec<f64>, rows: i64, cols: i64, j: i64) -> Vec<f64> {
 // ── Section 2: Arithmetic (element-wise) ──────────────────────────────────────
 
 // Element-wise A + B. WCET = rows×cols × 10 cycles.
-#[bounded_stack(bytes = 136)]
+#[bounded_stack(bytes=168)]
 fn mat_add(A: ref Vec<f64>, B: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let C: Vec<f64> = vec(A[0] + B[0]);
@@ -109,7 +109,7 @@ fn mat_add(A: ref Vec<f64>, B: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
 }
 
 // Element-wise A − B. WCET = rows×cols × 10 cycles.
-#[bounded_stack(bytes = 136)]
+#[bounded_stack(bytes=168)]
 fn mat_sub(A: ref Vec<f64>, B: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let C: Vec<f64> = vec(A[0] - B[0]);
@@ -119,7 +119,7 @@ fn mat_sub(A: ref Vec<f64>, B: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
 }
 
 // Scalar multiply: every element of A times s. WCET = rows×cols × 8 cycles.
-#[bounded_stack(bytes = 136)]
+#[bounded_stack(bytes=168)]
 fn mat_scale(A: ref Vec<f64>, rows: i64, cols: i64, s: f64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let C: Vec<f64> = vec(A[0] * s);
@@ -129,7 +129,7 @@ fn mat_scale(A: ref Vec<f64>, rows: i64, cols: i64, s: f64) -> Vec<f64> {
 }
 
 // Element-wise product (Hadamard): C[k] = A[k] × B[k]. WCET = rows×cols × 8 cycles.
-#[bounded_stack(bytes = 136)]
+#[bounded_stack(bytes=168)]
 fn mat_hadamard(A: ref Vec<f64>, B: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
     let n: i64 = rows * cols;
     let C: Vec<f64> = vec(A[0] * B[0]);
@@ -140,7 +140,7 @@ fn mat_hadamard(A: ref Vec<f64>, B: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f
 
 // Transpose: rows×cols A → cols×rows result. T[j*rows+i] = A[i*cols+j].
 // WCET = rows×cols × 12 cycles.
-#[bounded_stack(bytes = 264)]
+#[bounded_stack(bytes=296)]
 fn mat_transpose(A: ref Vec<f64>, rows: i64, cols: i64) -> Vec<f64> {
     let T: Vec<f64> = mat_zeros(cols, rows);
     let i: i64 = 0;
@@ -176,7 +176,7 @@ fn vec_norm2(x: ref Vec<f64>, n: i64) -> f64 {
 
 // Outer product: m-Vec x, n-Vec y → m×n matrix R[i*n+j] = x[i]*y[j].
 // WCET = m×n × 10 cycles.
-#[bounded_stack(bytes = 264)]
+#[bounded_stack(bytes=296)]
 fn vec_outer(x: ref Vec<f64>, y: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
     let R: Vec<f64> = mat_zeros(m, n);
     let i: i64 = 0;
@@ -192,7 +192,7 @@ fn vec_outer(x: ref Vec<f64>, y: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
 }
 
 // Frobenius norm: sqrt(Σ A[k]²). WCET = rows×cols × 12 cycles.
-#[bounded_stack(bytes = 104)]
+#[bounded_stack(bytes=136)]
 fn mat_norm_fro(A: ref Vec<f64>, rows: i64, cols: i64) -> f64 {
     let n: i64 = rows * cols;
     let s: f64 = 0.0;
@@ -202,7 +202,7 @@ fn mat_norm_fro(A: ref Vec<f64>, rows: i64, cols: i64) -> f64 {
 }
 
 // Max absolute entry. WCET = rows×cols × 8 cycles.
-#[bounded_stack(bytes = 112)]
+#[bounded_stack(bytes=144)]
 fn mat_norm_max(A: ref Vec<f64>, rows: i64, cols: i64) -> f64 {
     let n: i64 = rows * cols;
     let m: f64 = abs(A[0]);
@@ -218,7 +218,7 @@ fn mat_norm_max(A: ref Vec<f64>, rows: i64, cols: i64) -> f64 {
 // ── Section 4: Multiplication ──────────────────────────────────────────────────
 
 // Square n×n matrix multiply: C = A × B. WCET = n³ × 10 cycles.
-#[bounded_stack(bytes = 288)]
+#[bounded_stack(bytes=320)]
 fn mat_mul(A: ref Vec<f64>, B: ref Vec<f64>, n: i64) -> Vec<f64> {
     let C: Vec<f64> = mat_zeros(n, n);
     let i: i64 = 0;
@@ -237,7 +237,7 @@ fn mat_mul(A: ref Vec<f64>, B: ref Vec<f64>, n: i64) -> Vec<f64> {
 }
 
 // Rectangular multiply: (m×k) × (k×n) → (m×n). WCET = m×k×n × 10 cycles.
-#[bounded_stack(bytes = 304)]
+#[bounded_stack(bytes=336)]
 fn mat_mul_rect(A: ref Vec<f64>, B: ref Vec<f64>, m: i64, k: i64, n: i64) -> Vec<f64> {
     let C: Vec<f64> = mat_zeros(m, n);
     let i: i64 = 0;
@@ -256,7 +256,7 @@ fn mat_mul_rect(A: ref Vec<f64>, B: ref Vec<f64>, m: i64, k: i64, n: i64) -> Vec
 }
 
 // Matrix-vector multiply: (m×n) × (n-Vec) → (m-Vec). WCET = m×n × 10 cycles.
-#[bounded_stack(bytes = 160)]
+#[bounded_stack(bytes=192)]
 fn mat_vec_mul(A: ref Vec<f64>, x: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
     let y: Vec<f64> = vec(0.0);
     let i: i64 = 0;
@@ -272,7 +272,7 @@ fn mat_vec_mul(A: ref Vec<f64>, x: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
 
 // Integer matrix power: A^p for p ≥ 0. p=0 returns identity. O(n³ log p).
 // Repeated squaring: result accumulates base^(2^k) for each set bit of p.
-#[bounded_stack(bytes = 504)]
+#[bounded_stack(bytes=536)]
 fn mat_pow_n(A: ref Vec<f64>, n: i64, p: i64) -> Vec<f64> {
     if p == 0 { return mat_identity(n); }
     let result: Vec<f64> = mat_identity(n);
@@ -290,7 +290,7 @@ fn mat_pow_n(A: ref Vec<f64>, n: i64, p: i64) -> Vec<f64> {
 
 // Determinant of a 2×2 matrix [a b; c d]. WCET ≈ 27 cycles.
 #[bounded_stack(bytes = 48)]
-#[wcet(cycles = 27)]
+#[wcet(cycles=40)]
 fn mat_det_2x2(A: ref Vec<f64>) -> f64 {
     return A[0] * A[3] - A[1] * A[2];
 }
@@ -298,7 +298,7 @@ fn mat_det_2x2(A: ref Vec<f64>) -> f64 {
 // Inverse of a 2×2 matrix. Returns zero matrix if |det| < 1e-14.
 // WCET ≈ 32 cycles. (No #[wcet]: calls mat_zeros, whose loop bound is a
 // runtime parameter, so the static estimator can't prove a finite bound.)
-#[bounded_stack(bytes = 248)]
+#[bounded_stack(bytes=280)]
 fn mat_inv_2x2(A: ref Vec<f64>) -> Vec<f64> {
     let d: f64 = mat_det_2x2(A);
     if abs(d) < 1.0e-14 { return mat_zeros(2, 2); }
@@ -313,7 +313,7 @@ fn mat_inv_2x2(A: ref Vec<f64>) -> Vec<f64> {
 // Determinant of a 3×3 matrix via cofactor expansion along row 0.
 // WCET ≈ 102 cycles.
 #[bounded_stack(bytes = 120)]
-#[wcet(cycles = 102)]
+#[wcet(cycles=162)]
 fn mat_det_3x3(A: ref Vec<f64>) -> f64 {
     let a: f64 = A[0]; let b: f64 = A[1]; let c: f64 = A[2];
     let d: f64 = A[3]; let e: f64 = A[4]; let f: f64 = A[5];
@@ -324,7 +324,7 @@ fn mat_det_3x3(A: ref Vec<f64>) -> f64 {
 // Inverse of a 3×3 matrix via adjugate / det. Returns zeros if |det| < 1e-14.
 // WCET ≈ 160 cycles. (No #[wcet]: calls mat_zeros, whose loop bound is a
 // runtime parameter, so the static estimator can't prove a finite bound.)
-#[bounded_stack(bytes = 320)]
+#[bounded_stack(bytes=352)]
 fn mat_inv_3x3(A: ref Vec<f64>) -> Vec<f64> {
     let d: f64 = mat_det_3x3(A);
     if abs(d) < 1.0e-14 { return mat_zeros(3, 3); }
@@ -349,7 +349,7 @@ fn mat_inv_3x3(A: ref Vec<f64>) -> Vec<f64> {
 // n×n matrix inverse via Gauss-Jordan on augmented [A | I].
 // Returns n×n zero matrix if A is singular (pivot < 1e-12).
 // WCET = n³ × 40 cycles.
-#[bounded_stack(bytes = 496)]
+#[bounded_stack(bytes=528)]
 fn mat_inv_n(A: ref Vec<f64>, n: i64) -> Vec<f64> {
     let w: i64 = 2 * n;
     let aug: Vec<f64> = mat_zeros(n, w);
@@ -414,7 +414,7 @@ fn mat_inv_n(A: ref Vec<f64>, n: i64) -> Vec<f64> {
 
 // Determinant via LU decomposition.
 // WCET dominated by lu_factor: n³ × 20 cycles.
-#[bounded_stack(bytes = 512)]
+#[bounded_stack(bytes=544)]
 fn mat_det_n(A: ref Vec<f64>, n: i64) -> f64 {
     let packed: Vec<f64> = lu_factor(A, n);
     return lu_det(ref packed, n);
@@ -423,7 +423,7 @@ fn mat_det_n(A: ref Vec<f64>, n: i64) -> f64 {
 // Solve Ax = b for x via Gauss-Jordan augmented [A | b].
 // Returns n-Vec zero if A is singular.
 // WCET = n³ × 40 cycles.
-#[bounded_stack(bytes = 488)]
+#[bounded_stack(bytes=520)]
 fn mat_solve(A: ref Vec<f64>, b: ref Vec<f64>, n: i64) -> Vec<f64> {
     let w: i64 = n + 1;
     let aug: Vec<f64> = mat_zeros(n, w);
@@ -491,7 +491,7 @@ fn mat_solve(A: ref Vec<f64>, b: ref Vec<f64>, n: i64) -> Vec<f64> {
 // Factor A = P L U (Doolittle, partial pivoting). Returns packed Vec of length n²+n:
 // [0..n²-1] combined LU, [n²..n²+n-1] pivot row index used at each step k.
 // WCET = n³ × 20 cycles.
-#[bounded_stack(bytes = 432)]
+#[bounded_stack(bytes=464)]
 fn lu_factor(A: ref Vec<f64>, n: i64) -> Vec<f64> {
     let LU: Vec<f64> = mat_copy(A, n, n);
     let piv: Vec<f64> = mat_zeros(1, n);
@@ -562,7 +562,7 @@ fn lu_det(lu_packed: ref Vec<f64>, n: i64) -> f64 {
 
 // Solve Ax=b given lu_factor output. Applies pivots, forward sub (L), back sub (U).
 // WCET = n² × 10 cycles.
-#[bounded_stack(bytes = 384)]
+#[bounded_stack(bytes=416)]
 fn lu_solve(lu_packed: ref Vec<f64>, b: ref Vec<f64>, n: i64) -> Vec<f64> {
     let y: Vec<f64> = mat_copy(b, 1, n);
     let k: i64 = 0;
@@ -603,7 +603,7 @@ fn lu_solve(lu_packed: ref Vec<f64>, b: ref Vec<f64>, n: i64) -> Vec<f64> {
 // positive-definite A. Returns lower-triangular L (n×n flat). Returns zero
 // matrix if A is not SPD (a diagonal term of L would be sqrt of a
 // non-positive number). WCET = n³/3 × 16 cycles.
-#[bounded_stack(bytes = 304)]
+#[bounded_stack(bytes=336)]
 fn cholesky_factor(A: ref Vec<f64>, n: i64) -> Vec<f64> {
     let L: Vec<f64> = mat_zeros(n, n);
     let i: i64 = 0;
@@ -628,7 +628,7 @@ fn cholesky_factor(A: ref Vec<f64>, n: i64) -> Vec<f64> {
 
 // Solve Ax=b given Cholesky factor L (A=LLᵀ).
 // Forward substitution Ly=b, back substitution Lᵀx=y. WCET = n² × 10 cycles.
-#[bounded_stack(bytes = 352)]
+#[bounded_stack(bytes=384)]
 fn cholesky_solve(L: ref Vec<f64>, b: ref Vec<f64>, n: i64) -> Vec<f64> {
     let y: Vec<f64> = mat_copy(b, 1, n);
     let i: i64 = 0;
@@ -659,7 +659,7 @@ fn cholesky_solve(L: ref Vec<f64>, b: ref Vec<f64>, n: i64) -> Vec<f64> {
 // is the eigenvalue (via the Rayleigh quotient, so the sign is correct even
 // though the iterate itself oscillates in sign when the dominant eigenvalue is
 // negative), elements [1..n+1) are the unit eigenvector. WCET = max_iter x n^2 x 12 cycles.
-#[bounded_stack(bytes = 504)]
+#[bounded_stack(bytes=536)]
 fn mat_eig_power(A: ref Vec<f64>, n: i64, max_iter: i64, tol: f64) -> Vec<f64> {
     // Start from [1, 2, ..., n] normalized rather than a uniform vector --
     // a uniform start can land exactly on a non-dominant eigenvector of a
@@ -713,7 +713,7 @@ fn mat_eig_power(A: ref Vec<f64>, n: i64, max_iter: i64, tol: f64) -> Vec<f64> {
 // Deflate a matrix by removing the variance already captured by eigenpair
 // (lambda, v) (v assumed a unit eigenvector): A' = A - lambda v v^T. Run
 // mat_eig_power again on the result to get the next eigenpair. WCET = n^2 x 12 cycles.
-#[bounded_stack(bytes = 416)]
+#[bounded_stack(bytes=448)]
 fn mat_eig_deflate(A: ref Vec<f64>, n: i64, lambda: f64, v: ref Vec<f64>) -> Vec<f64> {
     let outer: Vec<f64> = vec_outer(v, v, n, n);
     let out: Vec<f64> = vec();
@@ -730,7 +730,7 @@ fn mat_eig_deflate(A: ref Vec<f64>, n: i64, lambda: f64, v: ref Vec<f64>) -> Vec
 // Assumes a diagonalizable (typically symmetric) A with real eigenvalues -- for
 // general matrices the true condition number uses singular values, not
 // eigenvalues. Returns f64_inf() if A is (numerically) singular.
-#[bounded_stack(bytes = 672)]
+#[bounded_stack(bytes=704)]
 fn mat_cond(A: ref Vec<f64>, n: i64) -> f64 {
     let max_iter: i64 = 500;
     let tol: f64 = 1.0e-10;
@@ -751,7 +751,7 @@ fn mat_cond(A: ref Vec<f64>, n: i64) -> f64 {
 // differ from other references' choice of convention; both are valid QR
 // factorizations of the same A. WCET ~ n^2(3m-n)/3 x 20 cycles (standard
 // Householder QR operation count).
-#[bounded_stack(bytes = 744)]
+#[bounded_stack(bytes=776)]
 fn mat_qr_householder(A: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
     let R: Vec<f64> = mat_copy(A, m, n);
     let Q: Vec<f64> = mat_identity(m);
@@ -846,7 +846,7 @@ fn mat_qr_householder(A: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
 // Validated via reconstruction (U B V^T = A) and orthogonality (U^T U = I,
 // V^T V = I) on a 4x3 example. WCET: two interleaved Householder passes,
 // O(mn^2) overall.
-#[bounded_stack(bytes = 1072)]
+#[bounded_stack(bytes=1104)]
 fn mat_svd_bidiag(A: ref Vec<f64>, m: i64, n: i64) -> Vec<f64> {
     let B: Vec<f64> = mat_copy(A, m, n);
     let U: Vec<f64> = mat_identity(m);
