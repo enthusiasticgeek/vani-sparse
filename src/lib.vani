@@ -75,7 +75,7 @@ struct SparseCSR {
 // ── Construction ──────────────────────────────────────────────────────────────
 
 // Empty n_rows x n_cols matrix in COO form, ready for sparse_coo_push.
-#[bounded_stack(bytes=184)]
+#[bounded_stack(bytes=240)]
 #[wcet(cycles = 257)]
 fn sparse_coo_new(n_rows: i64, n_cols: i64) -> SparseCOO {
     let r: Vec<i64> = vec();
@@ -99,7 +99,7 @@ fn sparse_coo_push(m: mut ref SparseCOO, row: i64, col: i64, val: f64) -> i64 {
 
 // n x n sparse identity matrix, directly in CSR form. WCET = 20 + n *
 // ~15 cycles.
-#[bounded_stack(bytes=192)]
+#[bounded_stack(bytes=248)]
 fn sparse_identity_csr(n: i64) -> SparseCSR {
     let row_ptr: Vec<i64> = vec();
     let col_idx: Vec<i64> = vec();
@@ -150,7 +150,7 @@ fn _copy_f64v(x: ref Vec<f64>) -> Vec<f64> {
 // then builds row_ptr by counting. WCET: insertion sort is O(nnz^2)
 // worst-case, dominating the two subsequent O(nnz) passes -- O(nnz^2)
 // overall in the number of stored entries.
-#[bounded_stack(bytes=577)]
+#[bounded_stack(bytes=633)]
 fn sparse_coo_to_csr(m: ref SparseCOO) -> SparseCSR {
     let nnz_in: i64 = len(ref m.vals) as i64;
     let rows: Vec<i64> = _copy_i64(ref m.rows);
@@ -256,7 +256,7 @@ fn sparse_csr_to_dense(m: ref SparseCSR) -> Vec<f64> {
 // Builds CSR directly from a dense row-major Vec<f64>, skipping entries
 // with |value| <= tol. Useful for interop/testing against vani-matrix.
 // WCET = 20 + n_rows*n_cols * ~10 cycles -- O(n_rows*n_cols).
-#[bounded_stack(bytes=240)]
+#[bounded_stack(bytes=296)]
 fn sparse_csr_from_dense(A: ref Vec<f64>, n_rows: i64, n_cols: i64, tol: f64) -> SparseCSR {
     let row_ptr: Vec<i64> = vec(0);
     let col_idx: Vec<i64> = vec();
@@ -365,7 +365,7 @@ fn sparse_csr_matvec(m: ref SparseCSR, x: ref Vec<f64>) -> Vec<f64> {
 // Transpose, via COO round-trip (swap row/col of every entry, re-sort).
 // WCET: O(nnz) to rebuild the COO form + sparse_coo_to_csr's O(nnz^2)
 // insertion sort -- O(nnz^2) overall, same as sparse_coo_to_csr.
-#[bounded_stack(bytes=729)]
+#[bounded_stack(bytes=897)]
 fn sparse_csr_transpose(m: ref SparseCSR) -> SparseCSR {
     let coo: SparseCOO = sparse_coo_new(m.n_cols, m.n_rows);
     let i: i64 = 0;
@@ -385,7 +385,7 @@ fn sparse_csr_transpose(m: ref SparseCSR) -> SparseCSR {
 // Scalar multiply: every stored value times s (structure unchanged).
 // WCET = 20 + nnz * ~10 + 2 * _copy_i64 (each O(nnz) or O(n_rows)) --
 // O(nnz).
-#[bounded_stack(bytes=320)]
+#[bounded_stack(bytes=376)]
 fn sparse_csr_scale(m: ref SparseCSR, s: f64) -> SparseCSR {
     let vals: Vec<f64> = vec();
     let n: i64 = len(ref m.vals) as i64;
@@ -404,7 +404,7 @@ fn sparse_csr_scale(m: ref SparseCSR, s: f64) -> SparseCSR {
 // summing do the addition). WCET: O(nnz_a + nnz_b) to rebuild the COO
 // form + sparse_coo_to_csr's O(nnz^2) insertion sort -- O(nnz^2) overall
 // where nnz = nnz_a + nnz_b.
-#[bounded_stack(bytes=769)]
+#[bounded_stack(bytes=937)]
 fn sparse_csr_add(a: ref SparseCSR, b: ref SparseCSR) -> SparseCSR {
     let coo: SparseCOO = sparse_coo_new(a.n_rows, a.n_cols);
     let i: i64 = 0;
@@ -437,7 +437,7 @@ fn sparse_csr_add(a: ref SparseCSR, b: ref SparseCSR) -> SparseCSR {
 // touched) work, then sparse_coo_to_csr's O(nnz_out^2) insertion sort on
 // the result -- dominated by O(nnz_out^2) at this library's scope, same
 // as every other COO-round-trip operation here.
-#[bounded_stack(bytes=849)]
+#[bounded_stack(bytes=1017)]
 fn sparse_csr_matmul(a: ref SparseCSR, b: ref SparseCSR) -> SparseCSR {
     let coo: SparseCOO = sparse_coo_new(a.n_rows, b.n_cols);
     let acc: Vec<f64> = vec();
